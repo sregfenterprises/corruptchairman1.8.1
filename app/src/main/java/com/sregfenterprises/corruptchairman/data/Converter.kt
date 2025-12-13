@@ -22,7 +22,7 @@ class Converters {
         return gson.fromJson(value, listType) ?: mutableListOf()
     }
 
-    // --- NEW LocalDate converters --- //
+    // --- LocalDate converters --- //
     @TypeConverter
     fun fromLocalDate(date: LocalDate?): String? {
         return date?.toString()
@@ -31,5 +31,16 @@ class Converters {
     @TypeConverter
     fun toLocalDate(dateString: String?): LocalDate? {
         return dateString?.let { LocalDate.parse(it) }
+    }
+
+    // --- NEW List<String> converters for recentResults --- //
+    @TypeConverter
+    fun fromStringList(list: List<String>?): String {
+        return list?.joinToString(",") ?: ""
+    }
+
+    @TypeConverter
+    fun toStringList(data: String?): List<String> {
+        return data?.split(",")?.filter { it.isNotEmpty() } ?: emptyList()
     }
 }
