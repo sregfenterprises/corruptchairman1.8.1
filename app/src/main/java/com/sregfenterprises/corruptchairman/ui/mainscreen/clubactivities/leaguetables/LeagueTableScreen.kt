@@ -80,7 +80,6 @@ fun LeagueTableScreen(
             .padding(if (isLandscape) 8.dp else 16.dp)
     ) {
 
-        // Title row (Back button removed from top)
         Text(
             leagueName,
             style = MaterialTheme.typography.headlineMedium
@@ -94,23 +93,33 @@ fun LeagueTableScreen(
             LazyColumn(
                 modifier = Modifier.weight(1f)
             ) {
-                // Portrait header (simplified)
-                item {
-                    if (!isLandscape) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text("Pos", modifier = Modifier.width(32.dp))
-                            Text("Club", modifier = Modifier.weight(1f))
-                            Text("P", modifier = Modifier.width(28.dp))
-                            Text("Pts", modifier = Modifier.width(40.dp))
-                        }
-                        Spacer(Modifier.height(8.dp))
-                    }
-                }
 
-                // League table rows
+                // ---- HEADER ROW (BOTH ORIENTATIONS) ----
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("Pos", modifier = Modifier.width(32.dp))
+                        Text("Club", modifier = Modifier.weight(1f))
+                        Text("P", modifier = Modifier.width(28.dp))
+
+                        if (isLandscape) {
+                            Text("W", modifier = Modifier.width(28.dp))
+                            Text("D", modifier = Modifier.width(28.dp))
+                            Text("L", modifier = Modifier.width(28.dp))
+                            Text("GF", modifier = Modifier.width(32.dp))
+                            Text("GA", modifier = Modifier.width(32.dp))
+                            Text("GD", modifier = Modifier.width(32.dp))
+                        }
+
+                        Text("Pts", modifier = Modifier.width(40.dp))
+                    }
+
+                    Spacer(Modifier.height(8.dp))
+                }
+                // ---------------------------------------
+
                 itemsIndexed(leagueTable) { index, club ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -135,7 +144,6 @@ fun LeagueTableScreen(
             }
         }
 
-        // Back button at bottom
         Spacer(Modifier.height(12.dp))
 
         Button(
