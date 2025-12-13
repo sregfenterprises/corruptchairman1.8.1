@@ -79,21 +79,12 @@ fun LeagueTableScreen(
             .fillMaxSize()
             .padding(if (isLandscape) 8.dp else 16.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Button(
-                onClick = onBack,
-                modifier = Modifier.weight(1f)
-            ) { Text("Back") }
 
-            Spacer(Modifier.width(16.dp))
-            Text(
-                leagueName,
-                style = MaterialTheme.typography.headlineMedium
-            )
-        }
+        // Title row (Back button removed from top)
+        Text(
+            leagueName,
+            style = MaterialTheme.typography.headlineMedium
+        )
 
         Spacer(Modifier.height(16.dp))
 
@@ -101,7 +92,7 @@ fun LeagueTableScreen(
             Text("No fixtures found.")
         } else {
             LazyColumn(
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.weight(1f)
             ) {
                 // Portrait header (simplified)
                 item {
@@ -142,6 +133,16 @@ fun LeagueTableScreen(
                     }
                 }
             }
+        }
+
+        // Back button at bottom
+        Spacer(Modifier.height(12.dp))
+
+        Button(
+            onClick = onBack,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Back")
         }
     }
 }
