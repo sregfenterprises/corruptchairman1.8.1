@@ -18,6 +18,7 @@ object LeagueTableGenerator {
         clubs: List<Club>? = null,
         mode: LeagueMode = LeagueMode.OVERALL
     ): List<Club> {
+
         // Build or reuse clubs list
         val leagueClubs = clubs?.map { it.copy() } ?: run {
             fixtures.flatMap { listOf(it.homeTeam, it.awayTeam) }
@@ -58,7 +59,7 @@ object LeagueTableGenerator {
             club.recentResults = emptyList()
         }
 
-        // Apply only played fixtures (ignore null scores)
+        // Apply only played fixtures
         fixtures.filter { it.homeGoals != null && it.awayGoals != null }
             .forEach { fixture ->
                 val home = leagueClubs.find { it.name == fixture.homeTeam } ?: return@forEach
@@ -67,65 +68,56 @@ object LeagueTableGenerator {
                 val homeGoals = fixture.homeGoals!!
                 val awayGoals = fixture.awayGoals!!
 
-                // Overall stats
-                home.played += 1
-                away.played += 1
+                // Overall
+                home.played++
+                away.played++
                 home.goalsFor += homeGoals
                 home.goalsAgainst += awayGoals
                 away.goalsFor += awayGoals
                 away.goalsAgainst += homeGoals
 
-                // Home/Away stats
-                home.homePlayed += 1
+                // Home / Away
+                home.homePlayed++
                 home.homeGoalsFor += homeGoals
                 home.homeGoalsAgainst += awayGoals
 
-                away.awayPlayed += 1
+                away.awayPlayed++
                 away.awayGoalsFor += awayGoals
                 away.awayGoalsAgainst += homeGoals
 
-                // Points & W/D/L
                 when {
                     homeGoals > awayGoals -> {
-                        // Overall
-                        home.won += 1
+                        home.won++
                         home.points += 3
-                        away.lost += 1
+                        away.lost++
 
-                        // Home/Away
-                        home.homeWon += 1
+                        home.homeWon++
                         home.homePoints += 3
-                        away.awayLost += 1
-                        away.awayPoints += 0
+                        away.awayLost++
                     }
                     homeGoals < awayGoals -> {
-                        // Overall
-                        away.won += 1
+                        away.won++
                         away.points += 3
-                        home.lost += 1
+                        home.lost++
 
-                        // Home/Away
-                        away.awayWon += 1
+                        away.awayWon++
                         away.awayPoints += 3
-                        home.homeLost += 1
-                        home.homePoints += 0
+                        home.homeLost++
                     }
                     else -> {
-                        // Overall
-                        home.drawn += 1
-                        home.points += 1
-                        away.drawn += 1
-                        away.points += 1
+                        home.drawn++
+                        away.drawn++
+                        home.points++
+                        away.points++
 
-                        // Home/Away
-                        home.homeDrawn += 1
-                        home.homePoints += 1
-                        away.awayDrawn += 1
-                        away.awayPoints += 1
+                        home.homeDrawn++
+                        home.homePoints++
+                        away.awayDrawn++
+                        away.awayPoints++
                     }
                 }
 
-                // Recent results (most recent last)
+                // Recent results
                 home.recentResults = home.recentResults + listOf(
                     if (homeGoals > awayGoals) "W" else if (homeGoals < awayGoals) "L" else "D"
                 )
@@ -134,14 +126,13 @@ object LeagueTableGenerator {
                 )
             }
 
-        // Sorting key based on mode
+        // Sorting
         return leagueClubs.sortedWith(
             compareByDescending<Club> {
                 when (mode) {
                     LeagueMode.OVERALL -> it.points
                     LeagueMode.HOME -> it.homePoints
                     LeagueMode.AWAY -> it.awayPoints
-                    LeagueMode.FORM -> it.points
                 }
             }
                 .thenByDescending {
@@ -149,7 +140,6 @@ object LeagueTableGenerator {
                         LeagueMode.OVERALL -> it.goalsFor - it.goalsAgainst
                         LeagueMode.HOME -> it.homeGoalsFor - it.homeGoalsAgainst
                         LeagueMode.AWAY -> it.awayGoalsFor - it.awayGoalsAgainst
-                        LeagueMode.FORM -> it.goalsFor - it.goalsAgainst
                     }
                 }
                 .thenByDescending {
@@ -157,11 +147,9 @@ object LeagueTableGenerator {
                         LeagueMode.OVERALL -> it.goalsFor
                         LeagueMode.HOME -> it.homeGoalsFor
                         LeagueMode.AWAY -> it.awayGoalsFor
-                        LeagueMode.FORM -> it.goalsFor
                     }
                 }
                 .thenBy { it.name }
         )
     }
 }
-
