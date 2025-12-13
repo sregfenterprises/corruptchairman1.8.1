@@ -2,7 +2,8 @@ package com.sregfenterprises.corruptchairman.ui.mainscreen.clubactivities.league
 
 import android.app.Activity
 import android.content.res.Configuration
-import android.util.Log
+import androidx.compose.foundation.ExperimentalFoundationApi // <-- REQUIRED
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -12,6 +13,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -25,6 +28,7 @@ import com.sregfenterprises.corruptchairman.model.Fixture
 
 private const val TAG = "LEAGUE_TABLE_SCREEN"
 
+@OptIn(ExperimentalFoundationApi::class) // <-- REQUIRED FOR stickyHeader
 @Composable
 fun LeagueTableScreen(
     leagueName: String,
@@ -93,32 +97,46 @@ fun LeagueTableScreen(
             LazyColumn(
                 modifier = Modifier.weight(1f)
             ) {
-
-                // ---- HEADER ROW (BOTH ORIENTATIONS) ----
-                item {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text("Pos", modifier = Modifier.width(32.dp))
-                        Text("Club", modifier = Modifier.weight(1f))
-                        Text("P", modifier = Modifier.width(28.dp))
-
-                        if (isLandscape) {
+                // ============================================================
+                // STICKY HEADER (LANDSCAPE ONLY) WITH BACKGROUND & SHADOW
+                // ============================================================
+                if (isLandscape) {
+                    stickyHeader {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(MaterialTheme.colorScheme.surface) // solid background
+                                .shadow(2.dp) // subtle shadow for readability
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("Pos", modifier = Modifier.width(32.dp))
+                            Text("Club", modifier = Modifier.weight(1f))
+                            Text("P", modifier = Modifier.width(28.dp))
                             Text("W", modifier = Modifier.width(28.dp))
                             Text("D", modifier = Modifier.width(28.dp))
                             Text("L", modifier = Modifier.width(28.dp))
                             Text("GF", modifier = Modifier.width(32.dp))
                             Text("GA", modifier = Modifier.width(32.dp))
                             Text("GD", modifier = Modifier.width(32.dp))
+                            Text("Pts", modifier = Modifier.width(40.dp))
                         }
-
-                        Text("Pts", modifier = Modifier.width(40.dp))
                     }
-
-                    Spacer(Modifier.height(8.dp))
+                } else {
+                    item {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("Pos", modifier = Modifier.width(32.dp))
+                            Text("Club", modifier = Modifier.weight(1f))
+                            Text("P", modifier = Modifier.width(28.dp))
+                            Text("Pts", modifier = Modifier.width(40.dp))
+                        }
+                        Spacer(Modifier.height(8.dp))
+                    }
                 }
-                // ---------------------------------------
+                // ============================================================
 
                 itemsIndexed(leagueTable) { index, club ->
                     Row(

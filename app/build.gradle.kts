@@ -42,7 +42,8 @@ android {
         compose = true
     }
     composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.1"
+        // Recommended bump to 1.5.3 for stickyHeader and latest BOM compatibility
+        kotlinCompilerExtensionVersion = "1.5.3"
     }
 }
 
@@ -56,7 +57,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation("androidx.compose.material3:material3")          // core M3
-
+    implementation("androidx.compose.foundation:foundation")        // <-- REQUIRED for stickyHeader
 
     // Firebase
     implementation(platform(libs.firebase.bom))
@@ -70,8 +71,6 @@ dependencies {
     implementation(libs.roomRuntime)
     implementation(libs.roomKtx)
     ksp(libs.roomCompiler)
-
-
 
     // Gson
     implementation(libs.gson)
