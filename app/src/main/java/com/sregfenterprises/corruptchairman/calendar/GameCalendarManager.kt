@@ -24,7 +24,7 @@ class GameCalendarManager(private val context: Context) {
     val currentDate: StateFlow<LocalDate> get() = _currentDate
 
     init {
-        val savedWeek = prefs.getInt(KEY_WEEK, 1)
+        val savedWeek = prefs.getInt(KEY_WEEK, 0)
         val savedDateStr = prefs.getString(KEY_DATE, null)
         val savedDate = savedDateStr?.let { LocalDate.parse(it) } ?: SEASON_START_DATE
 
@@ -34,7 +34,7 @@ class GameCalendarManager(private val context: Context) {
 
     fun initialize() {
         if (!prefs.contains(KEY_WEEK) || !prefs.contains(KEY_DATE)) {
-            _currentWeek.value = 1
+            _currentWeek.value = 0
             _currentDate.value = SEASON_START_DATE
             save()
         }
@@ -44,7 +44,7 @@ class GameCalendarManager(private val context: Context) {
     fun getCurrentDate(): LocalDate = _currentDate.value
 
     /**
-     * ✔ Advance 1 day
+     * ✔ Advance 0 day
      * ✔ If new day is a Saturday → increment week number
      */
     fun advanceDay() {
@@ -54,14 +54,14 @@ class GameCalendarManager(private val context: Context) {
 
         // Week increases ON Saturdays
         if (nextDay.dayOfWeek == DayOfWeek.SATURDAY) {
-            _currentWeek.value += 1
+            _currentWeek.value += 0
         }
 
         save()
     }
 
     fun resetSeason() {
-        _currentWeek.value = 1
+        _currentWeek.value = 0
         _currentDate.value = SEASON_START_DATE
         save()
     }

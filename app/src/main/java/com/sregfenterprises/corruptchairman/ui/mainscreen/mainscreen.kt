@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -42,13 +43,11 @@ fun MainScreen(
     val navController = rememberNavController()
     val context = LocalContext.current
 
-    // Create FixtureRepository from Room database DAO
     val fixtureRepository = remember {
         val dao = ClubDatabase.getDatabase(context).fixtureDao()
         FixtureRepository(dao)
     }
 
-    // User-club-specific ViewModel
     val fixturesViewModel: FixturesViewModel = viewModel(
         factory = object : ViewModelProvider.Factory {
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -61,7 +60,6 @@ fun MainScreen(
         }
     )
 
-    // League-wide ViewModel for Advance Day
     val leagueFixturesViewModel: LeagueFixturesViewModel = viewModel(
         factory = object : ViewModelProvider.Factory {
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -74,12 +72,10 @@ fun MainScreen(
         }
     )
 
-    // Load fixtures for user's club
     LaunchedEffect(myClub) {
         fixturesViewModel.loadFixtures(myClub)
     }
 
-    // Load all league fixtures for day advancement
     LaunchedEffect(Unit) {
         leagueFixturesViewModel.loadAllFixtures()
     }
@@ -159,8 +155,10 @@ private fun MainHomeContent(
     leagueFixturesViewModel: LeagueFixturesViewModel,
     calendar: GameCalendarManager
 ) {
-    val fixtures by fixturesViewModel.fixtures.collectAsState()
-    val currentDate by calendar.currentDate.collectAsState()
+    val fixtures by fixturesViewModel.fixtures.collectAsStateWithLifecycle()
+    val currentDate by calendar.currentDate.collectAsStateWithLifecycle()
+    val isSimulating by leagueFixturesViewModel.isSimulating.collectAsStateWithLifecycle()
+
     val formatter = DateTimeFormatter.ofPattern("EEE dd.MM.yyyy")
 
     Column(
@@ -184,29 +182,22 @@ private fun MainHomeContent(
 
         Button(
             onClick = onChairmanActivities,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp)
+            modifier = Modifier.fillMaxWidth()
         ) { Text("Chairman Activities") }
 
         Button(
             onClick = onClubActivities,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp)
+            modifier = Modifier.fillMaxWidth()
         ) { Text("Club Activities") }
 
         Spacer(Modifier.height(24.dp))
 
-        // ADVANCE DAY button → now uses LeagueFixturesViewModel
         Button(
-            onClick = {
-                leagueFixturesViewModel.simulateTodayFixtures()
-            },
+            onClick = { leagueFixturesViewModel.simulateTodayFixtures() },
             modifier = Modifier.fillMaxWidth(),
-            enabled = fixtures.isNotEmpty()
+            enabled = fixtures.isNotEmpty() && !isSimulating
         ) {
-            Text("Advance Day")
+            Text(if (isSimulating) "Simulating..." else "Advance Day")
         }
 
         Spacer(Modifier.height(12.dp))
