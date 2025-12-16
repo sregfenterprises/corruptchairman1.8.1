@@ -3,8 +3,8 @@ package com.sregfenterprises.corruptchairman.calendar
 import android.content.Context
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import java.time.LocalDate
 import java.time.DayOfWeek
+import java.time.LocalDate
 
 class GameCalendarManager(private val context: Context) {
 
@@ -14,7 +14,7 @@ class GameCalendarManager(private val context: Context) {
 
     // Season starts on Saturday 2nd August 2025
     private val SEASON_START_DATE = LocalDate.of(2025, 8, 2)
-    private val FIRST_MATCH_DATE = LocalDate.of(2025, 9, 6) // real season start
+    private val FIRST_MATCH_DATE = LocalDate.of(2025, 9, 6) // real season start (not used yet)
 
     // Reactive state
     private val _currentWeek: MutableStateFlow<Int>
@@ -44,19 +44,32 @@ class GameCalendarManager(private val context: Context) {
     fun getCurrentDate(): LocalDate = _currentDate.value
 
     /**
-     * ✔ Advance 0 day
-     * ✔ If new day is a Saturday → increment week number
+     * ✔ Advances the calendar by 1 day
+     * ✔ Emits a callback so game logic can react
+     * ✔ Week logic intentionally left untouched
      */
-    fun advanceDay() {
+    fun advanceDay(onDayAdvanced: (LocalDate) -> Unit) {
         val nextDay = _currentDate.value.plusDays(1)
 
         _currentDate.value = nextDay
 
-        // Week increases ON Saturdays
+        // Week increases ON Saturdays (do not change yet)
         if (nextDay.dayOfWeek == DayOfWeek.SATURDAY) {
             _currentWeek.value += 0
         }
 
+        save()
+
+        // 🔔 Notify game logic
+        onDayAdvanced(nextDay)
+    }
+
+    /**
+     * Reset calendar to start of new season (used in SeasonTransitionManager)
+     */
+    fun resetForNewSeason() {
+        _currentWeek.value = 0
+        _currentDate.value = SEASON_START_DATE
         save()
     }
 

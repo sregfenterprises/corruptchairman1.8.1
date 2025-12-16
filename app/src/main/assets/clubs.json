@@ -731,7 +731,7 @@
     },
     {
       "name": "Al Ahly",
-      "league": "CAF Super League",
+      "league": "World Super League",
       "continent": "Africa",
       "country": "Egypt",
       "population": 0,
@@ -891,7 +891,7 @@
     },
     {
       "name": "Mamelodi Sundowns FC",
-      "league": "CAF Super League",
+      "league": "World Super League",
       "continent": "Africa",
       "country": "South Africa",
       "population": 0,
@@ -1990,26 +1990,6 @@
     "rankingPoints": 1325
   },
   {
-    "name": "Roeselare",
-    "league": "Belgian Pro League",
-    "continent": "Europe",
-    "country": "Belgium",
-    "population": 0,
-    "city": "Roeselare",
-    "kitColor": "#000000",
-    "rankingPoints": 1325
-  },
-  {
-    "name": "Kortrijk",
-    "league": "Belgian Pro League",
-    "continent": "Europe",
-    "country": "Belgium",
-    "population": 0,
-    "city": "Kortrijk",
-    "kitColor": "#000000",
-    "rankingPoints": 1317
-  },
-  {
     "name": "Borussia Mönchengladbach",
     "league": "German Bundesliga",
     "continent": "Europe",
@@ -3036,6 +3016,26 @@
     "country": "Spain",
     "population": 6,
     "city": "Eibar",
+    "kitColor": "#000000",
+    "rankingPoints": 1517
+  },
+  {
+    "name": "Simba",
+    "league": "CAF Super League",
+    "continent": "Africa",
+    "country": "Tanzania",
+    "population": 6,
+    "city": "Dar es Salaam",
+    "kitColor": "#000000",
+    "rankingPoints": 1517
+  },
+  {
+    "name": "Young Africans",
+    "league": "CAF Super League",
+    "continent": "Africa",
+    "country": "Tanzania",
+    "population": 6,
+    "city": "Dar es Salaam",
     "kitColor": "#000000",
     "rankingPoints": 1517
   }

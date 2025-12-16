@@ -23,6 +23,7 @@ import com.sregfenterprises.corruptchairman.data.ClubDatabase
 import com.sregfenterprises.corruptchairman.data.ClubRepository
 import com.sregfenterprises.corruptchairman.data.FixtureRepository
 import com.sregfenterprises.corruptchairman.model.Club
+import com.sregfenterprises.corruptchairman.season.SeasonTransitionManager
 import com.sregfenterprises.corruptchairman.viewmodel.FixturesViewModel
 import com.sregfenterprises.corruptchairman.viewmodel.LeagueFixturesViewModel
 import com.sregfenterprises.corruptchairman.ui.mainscreen.clubactivities.fixtures.FixturesScreen
@@ -48,6 +49,14 @@ fun MainScreen(
         FixtureRepository(dao)
     }
 
+    val seasonTransitionManager = remember {
+        SeasonTransitionManager(
+            clubRepository = clubRepository,
+            fixtureRepository = fixtureRepository,
+            calendar = calendar
+        )
+    }
+
     val fixturesViewModel: FixturesViewModel = viewModel(
         factory = object : ViewModelProvider.Factory {
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -65,7 +74,11 @@ fun MainScreen(
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
                 if (modelClass.isAssignableFrom(LeagueFixturesViewModel::class.java)) {
                     @Suppress("UNCHECKED_CAST")
-                    return LeagueFixturesViewModel(fixtureRepository, calendar) as T
+                    return LeagueFixturesViewModel(
+                        fixtureRepository = fixtureRepository,
+                        calendar = calendar,
+                        seasonTransitionManager = seasonTransitionManager
+                    ) as T
                 }
                 throw IllegalArgumentException("Unknown ViewModel class")
             }
@@ -117,9 +130,7 @@ fun MainScreen(
         composable("league_selection") {
             LeagueSelectionScreen(
                 clubRepository = clubRepository,
-                onLeagueSelected = { league ->
-                    navController.navigate("league_table/$league")
-                },
+                onLeagueSelected = { league -> navController.navigate("league_table/$league") },
                 onBack = { navController.popBackStack() }
             )
         }

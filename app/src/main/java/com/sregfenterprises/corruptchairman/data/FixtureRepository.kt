@@ -22,20 +22,25 @@ class FixtureRepository(private val fixtureDao: FixtureDao) {
                         TAG,
                         "DEBUG: Fixture: ${fixture.homeTeam} vs ${fixture.awayTeam} | " +
                                 "Score: ${fixture.homeGoals}-${fixture.awayGoals} | " +
-                                "League: ${fixture.league} | Week: ${fixture.week}")
+                                "League: ${fixture.league} | Week: ${fixture.week}"
+                    )
                 }
             }
     }
 
     /**
-     * NEW — Get ALL fixtures regardless of league.
+     * Get ALL fixtures regardless of league.
      */
     fun getAllFixtures(): Flow<List<Fixture>> {
         return fixtureDao.getAllFixtures()
             .onEach { list ->
                 Log.d(TAG, "DEBUG: getAllFixtures returned ${list.size} fixtures")
                 list.forEach { fixture ->
-                    Log.d(TAG, "DEBUG: Fixture: ${fixture.homeTeam} vs ${fixture.awayTeam} | League: ${fixture.league} | Week: ${fixture.week}")
+                    Log.d(
+                        TAG,
+                        "DEBUG: Fixture: ${fixture.homeTeam} vs ${fixture.awayTeam} | " +
+                                "League: ${fixture.league} | Week: ${fixture.week}"
+                    )
                 }
             }
     }
@@ -50,18 +55,36 @@ class FixtureRepository(private val fixtureDao: FixtureDao) {
             }
     }
 
+    /**
+     * Insert or save a list of fixtures.
+     */
     suspend fun saveFixtures(fixtures: List<Fixture>) {
         Log.d(TAG, "DEBUG: Saving ${fixtures.size} fixtures")
         fixtureDao.insertAll(fixtures)
     }
 
+    /**
+     * Update a single fixture.
+     */
     suspend fun updateFixture(fixture: Fixture) {
         Log.d(TAG, "DEBUG: Updating fixture: ${fixture.homeTeam} vs ${fixture.awayTeam}")
         fixtureDao.updateFixture(fixture)
     }
 
+    /**
+     * Delete all fixtures for a specific league.
+     */
     suspend fun deleteLeagueFixtures(leagueName: String) {
         Log.d(TAG, "DEBUG: Deleting all fixtures for league '$leagueName'")
         fixtureDao.deleteLeagueFixtures(leagueName)
+    }
+
+    /**
+     * Delete all fixtures regardless of league.
+     * Needed for SeasonTransitionManager.
+     */
+    suspend fun deleteAllFixtures() {
+        Log.d(TAG, "DEBUG: Deleting ALL fixtures")
+        fixtureDao.deleteAllFixtures() // ✅ Must match DAO
     }
 }

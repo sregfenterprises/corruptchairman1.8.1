@@ -11,7 +11,7 @@ interface FixtureDao {
     @Query("SELECT * FROM fixtures WHERE league = :leagueName ORDER BY week ASC")
     fun getFixturesByLeague(leagueName: String): Flow<List<Fixture>>
 
-    // ⚠️ NEW — Get ALL fixtures from ALL leagues
+    // NEW — Get ALL fixtures from ALL leagues
     @Query("SELECT * FROM fixtures ORDER BY week ASC")
     fun getAllFixtures(): Flow<List<Fixture>>
 
@@ -30,4 +30,8 @@ interface FixtureDao {
     // Delete all fixtures for a league (e.g., reset season)
     @Query("DELETE FROM fixtures WHERE league = :leagueName")
     suspend fun deleteLeagueFixtures(leagueName: String)
+
+    // ✅ NEW — Delete all fixtures across all leagues
+    @Query("DELETE FROM fixtures")
+    suspend fun deleteAllFixtures()
 }
