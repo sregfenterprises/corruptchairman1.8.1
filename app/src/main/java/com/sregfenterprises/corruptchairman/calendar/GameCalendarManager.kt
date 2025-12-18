@@ -12,10 +12,6 @@ class GameCalendarManager(private val context: Context) {
     private val KEY_WEEK = "current_week"
     private val KEY_DATE = "current_date"
 
-    // Season starts on Saturday 2nd August 2025
-    private val SEASON_START_DATE = LocalDate.of(2025, 8, 2)
-    private val FIRST_MATCH_DATE = LocalDate.of(2025, 9, 6) // real season start (not used yet)
-
     // Reactive state
     private val _currentWeek: MutableStateFlow<Int>
     val currentWeek: StateFlow<Int> get() = _currentWeek
@@ -26,16 +22,19 @@ class GameCalendarManager(private val context: Context) {
     init {
         val savedWeek = prefs.getInt(KEY_WEEK, 0)
         val savedDateStr = prefs.getString(KEY_DATE, null)
-        val savedDate = savedDateStr?.let { LocalDate.parse(it) } ?: SEASON_START_DATE
+
+        val initialDate = savedDateStr?.let {
+            LocalDate.parse(it)
+        } ?: firstSaturdayOfAugust(2025)
 
         _currentWeek = MutableStateFlow(savedWeek)
-        _currentDate = MutableStateFlow(savedDate)
+        _currentDate = MutableStateFlow(initialDate)
     }
 
     fun initialize() {
         if (!prefs.contains(KEY_WEEK) || !prefs.contains(KEY_DATE)) {
             _currentWeek.value = 0
-            _currentDate.value = SEASON_START_DATE
+            _currentDate.value = firstSaturdayOfAugust(2025)
             save()
         }
     }
@@ -44,39 +43,50 @@ class GameCalendarManager(private val context: Context) {
     fun getCurrentDate(): LocalDate = _currentDate.value
 
     /**
-     * ✔ Advances the calendar by 1 day
-     * ✔ Emits a callback so game logic can react
-     * ✔ Week logic intentionally left untouched
+     * Advances the calendar by 1 day
      */
     fun advanceDay(onDayAdvanced: (LocalDate) -> Unit) {
         val nextDay = _currentDate.value.plusDays(1)
-
         _currentDate.value = nextDay
 
-        // Week increases ON Saturdays (do not change yet)
+        // Week increment logic intentionally unchanged
         if (nextDay.dayOfWeek == DayOfWeek.SATURDAY) {
             _currentWeek.value += 0
         }
 
         save()
-
-        // 🔔 Notify game logic
         onDayAdvanced(nextDay)
     }
 
     /**
-     * Reset calendar to start of new season (used in SeasonTransitionManager)
+     * ✅ Advances to the NEXT season start
+     * First Saturday of August of the following year
      */
-    fun resetForNewSeason() {
+    fun resetSeason() {
+        val currentYear = _currentDate.value.year
+        val nextSeasonStart = firstSaturdayOfAugust(currentYear + 1)
+
         _currentWeek.value = 0
-        _currentDate.value = SEASON_START_DATE
+        _currentDate.value = nextSeasonStart
         save()
     }
 
-    fun resetSeason() {
-        _currentWeek.value = 0
-        _currentDate.value = SEASON_START_DATE
-        save()
+    /**
+     * Backwards-compatible alias
+     */
+    fun resetForNewSeason() {
+        resetSeason()
+    }
+
+    /**
+     * Utility: First Saturday of August for a given year
+     */
+    private fun firstSaturdayOfAugust(year: Int): LocalDate {
+        var date = LocalDate.of(year, 8, 1)
+        while (date.dayOfWeek != DayOfWeek.SATURDAY) {
+            date = date.plusDays(1)
+        }
+        return date
     }
 
     private fun save() {
